@@ -1,365 +1,399 @@
-# 🧠 CIFAR-10 Vision Lab
-### Deep Learning • CNN Architecture • Transfer Learning
+# 🧠 CIFAR-10 Image Classification using CNN
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=700&lines=Building+Intelligent+Vision+Systems;CNN+From+Scratch;Data+Augmentation+%7C+MobileNetV2;Exploring+Deep+Learning+Step+by+Step" alt="Typing SVG" />
-</p>
+## 📄 Problem Statement
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/TensorFlow-2.15.1-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" />
-  <img src="https://img.shields.io/badge/Keras-Deep%20Learning-D00000?style=for-the-badge&logo=keras&logoColor=white" />
-  <img src="https://img.shields.io/badge/Dataset-CIFAR--10-16A34A?style=for-the-badge" />
-</p>
+Image classification is one of the important applications of Deep Learning and Computer Vision.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Project-Deep%20Learning-7C3AED?style=flat-square" />
-  <img src="https://img.shields.io/badge/Task-Image%20Classification-0891B2?style=flat-square" />
-  <img src="https://img.shields.io/badge/Status-Completed-success?style=flat-square" />
-</p>
+The objective of this project is to build a Convolutional Neural Network (CNN) to classify images into 10 different categories using the CIFAR-10 dataset.
 
----
+The project explores CNN architecture, convolution operations, pooling, image preprocessing, model training, data augmentation, transfer learning, fine-tuning, and residual connections.
 
-## ✨ About The Project
+The main objective is to understand how different CNN approaches perform on image classification and compare their test accuracy.
 
-**CIFAR-10 Vision Lab** is an end-to-end computer vision project focused on building, training, and evaluating deep learning models for image classification.
+## 📂 Project Files
 
-This project explores how CNN architectures learn visual patterns and how data augmentation and transfer learning can improve image classification workflows.
+| File / Folder | Description |
+|---|---|
+| `DL_PR4A.ipynb` | Complete project implementation |
+| `plots/` | Saved training and evaluation visualizations |
+| `training_curves.png` | Training and validation accuracy/loss |
+| `confusion_matrix.png` | CIFAR-10 confusion matrix |
+| `misclassified_images.png` | Incorrectly classified image samples |
+| `augmentation_visualization.png` | Original and augmented images |
+| `augmentation_comparison.png` | CNN performance with and without augmentation |
+| `mobilenetv2_finetuning_history.png` | MobileNetV2 feature extraction and fine-tuning curves |
 
-Rather than using only a pretrained model, this project explores multiple approaches — from a CNN built from scratch to MobileNetV2 feature extraction and fine-tuning.
+## 🛠 Tools Used
 
-<p align="center">
-  <b>Understand → Build → Train → Compare → Evaluate</b>
-</p>
+- Python
+- TensorFlow
+- Keras
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- Jupyter Notebook
 
----
+## 🎬 Project Demo
 
-## 🎯 Project Highlights
+GitHub Repository: [CIFAR-10 CNN Image Classification](https://github.com/dhorajiyamisri/cifar10-cnn-image-classification)
 
-<table>
-<tr>
-<td width="50%">
+## 🧬 Step 1: Dataset Loading & Exploration
 
-### 🧠 CNN From Scratch
-- LeNet-5 exploration
-- Custom CNN architecture
-- Convolution and pooling
-- Model training and validation
+### 1.1 Load & Understand Dataset
 
-</td>
-<td width="50%">
+The CIFAR-10 dataset was loaded using the Keras built-in dataset loader.
 
-### 🔄 Data Augmentation
-- ImageDataGenerator
-- Random image transformations
-- Keras augmentation layers
-- Performance comparison
+```python
+(X_train, y_train), (X_test, y_test) = keras.datasets.cifar10.load_data()
 
-</td>
-</tr>
-<tr>
-<td width="50%">
+print("Training Images:", X_train.shape)
+print("Testing Images:", X_test.shape)
+```
 
-### 🚀 Transfer Learning
-- MobileNetV2
-- Feature extraction
-- Fine-tuning
-- Training history comparison
+**Dataset Information:**
 
-</td>
-<td width="50%">
+| Dataset | Shape |
+|---|---|
+| Training Images | (50000, 32, 32, 3) |
+| Testing Images | (10000, 32, 32, 3) |
+| Training Labels | (50000, 1) |
+| Testing Labels | (10000, 1) |
 
-### 📊 Model Evaluation
-- Confusion matrix
-- Misclassified samples
-- Accuracy and loss curves
-- Six-model comparison
+The dataset contains 10 classes: Airplane, Automobile, Bird, Cat, Deer, Dog, Frog, Horse, Ship, and Truck.
 
-</td>
-</tr>
-</table>
+🎯 **Insight:** CIFAR-10 contains 60,000 colour images of size 32×32 pixels, divided into 50,000 training images and 10,000 testing images.
 
----
+### 1.2 Visualize CIFAR-10 Classes
 
-## 📦 Dataset — CIFAR-10
+Visualized five sample images from each of the 10 classes using a 5×10 grid.
 
-The CIFAR-10 dataset contains 60,000 RGB images across 10 object categories.
+🎯 **Insight:** Some classes, such as Cat and Dog or Automobile and Truck, have visually similar features, making classification challenging.
 
-<p align="center">
-  <img src="https://www.tensorflow.org/images/cifar10.png" width="75%" alt="CIFAR-10 sample images" />
-</p>
+### 1.3 Pixel Distribution & Normalization
 
-| Dataset Property | Details |
+Pixel values were examined before and after normalization.
+
+```python
+X_train = X_train.astype('float32') / 255.0
+X_test = X_test.astype('float32') / 255.0
+```
+
+🎯 **Insight:** Normalization converts pixel values from the range 0–255 to 0–1, helping neural networks train more effectively.
+
+### 1.4 One-Hot Encoding
+
+Converted integer class labels into one-hot encoded vectors.
+
+```python
+y_train_ohe = keras.utils.to_categorical(y_train, 10)
+y_test_ohe = keras.utils.to_categorical(y_test, 10)
+```
+
+🎯 **Insight:** One-hot encoding represents each of the 10 classes as a vector, which works with the Softmax output layer and categorical crossentropy loss.
+
+## 🔧 Step 2: Understanding CNN Operations
+
+### 2.1 Manual Convolution
+
+Performed convolution manually on a grayscale CIFAR-10 image using a 3×3 edge detection kernel.
+
+🎯 **Insight:** Convolution applies a filter over image regions to extract important features such as edges and patterns.
+
+### 2.2 Padding: VALID vs SAME
+
+Implemented and visualized both VALID and SAME padding.
+
+- VALID padding reduces the output dimensions.
+- SAME padding maintains the spatial dimensions when used with stride 1.
+
+🎯 **Insight:** Padding controls the spatial size of feature maps and helps preserve information near image boundaries.
+
+### 2.3 Effect of Strides
+
+Compared convolution output dimensions using different stride values.
+
+🎯 **Insight:** A larger stride moves the filter farther at each step, reducing the output dimensions and computational requirements.
+
+### 2.4 Build and Visualise Feature Maps
+
+Created a convolution layer with 16 filters and visualized the resulting feature maps.
+
+🎯 **Insight:** Different filters learn different visual patterns, helping CNNs identify useful image features.
+
+## 🧠 Step 3: CNN Architecture & Implementation
+
+### 3.1 MaxPooling vs AveragePooling
+
+Compared MaxPooling and AveragePooling operations using feature maps.
+
+🎯 **Insight:** MaxPooling retains the strongest activation, while AveragePooling calculates the average value in each region. Both reduce spatial dimensions.
+
+### 3.2 Flatten Layer
+
+Implemented the Flatten layer to convert 3D feature maps into a one-dimensional vector.
+
+🎯 **Insight:** Flatten connects convolutional feature extraction layers with fully connected Dense layers.
+
+### 3.3 LeNet-5 Architecture
+
+Implemented the LeNet-5 architecture adapted for CIFAR-10 classification.
+
+Architecture:
+
+`Input → Conv2D → AveragePooling → Conv2D → AveragePooling → Flatten → Dense → Dense → Softmax`
+
+🎯 **Insight:** LeNet-5 demonstrates the basic CNN structure using convolution, pooling, and fully connected layers.
+
+### 3.4 Custom CNN Baseline
+
+Built a custom CNN architecture using multiple convolutional and pooling layers.
+
+```python
+custom_cnn = keras.Sequential([
+    keras.layers.Input(shape=(32, 32, 3)),
+    keras.layers.Conv2D(32, (3, 3), activation='relu', padding='same'),
+    keras.layers.Conv2D(32, (3, 3), activation='relu', padding='same'),
+    keras.layers.MaxPooling2D((2, 2)),
+    keras.layers.Conv2D(64, (3, 3), activation='relu', padding='same'),
+    keras.layers.Conv2D(64, (3, 3), activation='relu', padding='same'),
+    keras.layers.MaxPooling2D((2, 2)),
+    keras.layers.Conv2D(128, (3, 3), activation='relu', padding='same'),
+    keras.layers.GlobalAveragePooling2D(),
+    keras.layers.Dense(256, activation='relu'),
+    keras.layers.Dense(10, activation='softmax')
+])
+```
+
+**Model Parameters:**
+
+- Total Parameters: 175,018
+- Trainable Parameters: 175,018
+
+🎯 **Insight:** The custom CNN extracts increasingly complex image features while keeping the total parameter count below 2 million.
+
+## 🏋️ Step 4: Model Training & Evaluation
+
+### 4.1 Backpropagation in CNN
+
+Studied the forward pass, loss calculation, and backpropagation process used to update CNN weights.
+
+🎯 **Insight:** Backpropagation calculates gradients of the loss and updates the model weights to improve predictions.
+
+### 4.2 Compile and Train the CNN
+
+Compiled and trained the custom CNN using:
+
+- Optimizer: Adam
+- Loss: Categorical Crossentropy
+- Metric: Accuracy
+- Epochs: 10
+- Batch Size: 128
+- Validation Split: 0.1
+- EarlyStopping
+- ReduceLROnPlateau
+
+🎯 **Insight:** The custom CNN achieved 71.76% training accuracy and 71.90% validation accuracy after 10 epochs.
+
+### 4.3 Plot Training Curves
+
+Visualized training and validation accuracy and loss.
+
+🎯 **Insight:** Training curves help understand model learning behaviour and identify possible overfitting or underfitting.
+
+## 🔄 Step 5: Data Augmentation
+
+### 5.1 Why Data Augmentation?
+
+Data augmentation increases training image variety through random transformations.
+
+🎯 **Insight:** Augmentation helps a model learn from different variations of images instead of memorizing only the original training samples.
+
+### 5.2 ImageDataGenerator
+
+Applied the following transformations:
+
+- Rotation
+- Width and height shifting
+- Horizontal flipping
+- Zoom
+- Nearest fill mode
+
+```python
+datagen = ImageDataGenerator(
+    rotation_range=15,
+    width_shift_range=0.1,
+    height_shift_range=0.1,
+    horizontal_flip=True,
+    zoom_range=0.1,
+    fill_mode='nearest'
+)
+```
+
+🎯 **Insight:** ImageDataGenerator creates modified training images dynamically using random transformations.
+
+### 5.3 Keras Preprocessing Layers
+
+Implemented augmentation inside the CNN using:
+
+- RandomFlip
+- RandomRotation
+- RandomZoom
+- RandomTranslation
+
+🎯 **Insight:** Keras augmentation layers integrate image transformations directly into the model architecture.
+
+### 5.4 Augmentation Results
+
+Compared the test accuracy of the three CNN approaches.
+
+| Model | Test Accuracy |
 |---|---:|
-| Total Images | 60,000 |
-| Training Images | 50,000 |
-| Testing Images | 10,000 |
-| Image Resolution | 32 × 32 |
-| Channels | 3 (RGB) |
-| Classes | 10 |
+| Original CNN | 70.35% |
+| ImageDataGenerator CNN | 39.87% |
+| Keras Augmentation CNN | 58.51% |
 
-**Classes:** Airplane · Automobile · Bird · Cat · Deer · Dog · Frog · Horse · Ship · Truck
+🎯 **Insight:** In this run, the original CNN achieved higher test accuracy than the two augmentation models. The ImageDataGenerator training was interrupted after its first epoch due to an input-data warning, so its result should be interpreted accordingly.
 
-Dataset source: [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)
+## 🚀 Step 6: MobileNetV2 Transfer Learning
 
----
+### 6.1 Why Transfer Learning?
 
-## ⚙️ Deep Learning Workflow
+Transfer learning reuses features learned by a model trained on a large dataset such as ImageNet.
 
-```text
-CIFAR-10 Dataset
-       │
-       ▼
-Data Loading & Preprocessing
-       │
-       ▼
-Exploratory Data Visualization
-       │
-       ▼
-CNN Architecture Development
-       │
-       ▼
-CNN Training & Evaluation
-       │
-       ▼
-Data Augmentation Experiments
-       │
-       ▼
-Keras Augmentation Layers
-       │
-       ▼
-MobileNetV2 Feature Extraction
-       │
-       ▼
-MobileNetV2 Fine-Tuning
-       │
-       ▼
-Model Comparison & Evaluation
-       │
-       ▼
-Visualizations & Final Results
+🎯 **Insight:** Pre-trained models can provide useful image features without training an entire deep network from scratch.
+
+### 6.2 Feature Extraction with MobileNetV2
+
+Loaded MobileNetV2 with ImageNet weights and resized CIFAR-10 images from 32×32 to 96×96 pixels.
+
+```python
+base_model = keras.applications.MobileNetV2(
+    input_shape=(96, 96, 3),
+    include_top=False,
+    weights='imagenet'
+)
+
+base_model.trainable = False
 ```
 
----
+Added a classification head using GlobalAveragePooling2D, Dense, and Softmax layers.
 
-## 🏗️ Models Implemented
+🎯 **Insight:** Feature extraction keeps the pre-trained MobileNetV2 layers frozen and trains only the newly added classification head.
 
-| No. | Model | Experiment |
-|---:|---|---|
-| 01 | LeNet-5 | Classic CNN architecture |
-| 02 | Custom CNN | Training without augmentation |
-| 03 | CNN + ImageDataGenerator | Image augmentation |
-| 04 | CNN + Keras Layers | Built-in augmentation |
-| 05 | MobileNetV2 | Feature extraction |
-| 06 | MobileNetV2 | Fine-tuning |
+### 6.3 Feature Extraction Results
 
----
+- Test Loss: 0.4821
+- Test Accuracy: 85.58%
 
-## 📊 Performance & Results
+🎯 **Insight:** MobileNetV2 feature extraction achieved higher test accuracy than the custom CNN baseline in this project.
 
-Six model configurations are evaluated and compared using test accuracy and loss.
+### 6.4 Fine-Tuning
 
-> Actual numerical results are available in the project notebook. No performance values are assumed or fabricated here.
+Unfroze the MobileNetV2 base model and enabled training for the last 30 layers.
 
-| Evaluation | Included |
-|---|---|
-| Training Accuracy | ✅ |
-| Validation Accuracy | ✅ |
-| Training Loss | ✅ |
-| Validation Loss | ✅ |
-| Test Accuracy | ✅ |
-| Confusion Matrix | ✅ |
-| Model Comparison | ✅ |
+Used a lower learning rate of 0.00001 to make controlled updates to the pre-trained weights.
 
----
+🎯 **Insight:** Fine-tuning adapts selected pre-trained layers to the target dataset while preserving useful features learned from ImageNet.
 
-## 🖼️ Visual Gallery
+### 6.5 Fine-Tuning Results
 
-All project visualizations are organized in the `plots/` directory.
+- Trainable Layers: 30
+- Non-Trainable Layers: 124
+- Test Loss: 0.4505
+- Test Accuracy: 87.55%
 
-<details>
-<summary><b>📈 01 — Training & Validation Curves</b></summary>
+🎯 **Insight:** Fine-tuning improved the MobileNetV2 test accuracy from 85.58% to 87.55%.
 
-![Training Curves](plots/training_curves.png)
+## 🧩 Step 7: Residual Connection
 
-</details>
+Implemented a residual block using the Keras Functional API.
 
-<details>
-<summary><b>🎯 02 — Confusion Matrix</b></summary>
+The architecture contains:
 
-![Confusion Matrix](plots/confusion_matrix.png)
+- Main convolution path
+- Shortcut connection
+- Add layer
+- ReLU activation
 
-</details>
+🎯 **Insight:** Residual connections allow input information to bypass convolutional layers and combine with their output, supporting better gradient flow in deeper networks.
 
-<details>
-<summary><b>🔍 03 — Misclassified Images</b></summary>
+## 📈 Step 8: Model Comparison
 
-![Misclassified Images](plots/misclassified_images.png)
+Compared the independently evaluated models using their recorded test accuracy.
 
-</details>
+| Model | Test Accuracy |
+|---|---:|
+| Custom CNN (Without Augmentation) | 70.35% |
+| CNN + ImageDataGenerator | 39.87% |
+| CNN + Keras Augmentation | 58.51% |
+| MobileNetV2 Feature Extraction | 85.58% |
+| MobileNetV2 Fine-Tuning | **87.55%** |
 
-<details>
-<summary><b>🔄 04 — Data Augmentation Visualization</b></summary>
+🎯 **Insight:** MobileNetV2 Fine-Tuning achieved the highest verified test accuracy of 87.55% among the models evaluated in this project.
 
-![Augmentation Visualization](plots/augmentation_visualization.png)
+## 💡 Step 9: Observations & Key Findings
 
-</details>
+1. CIFAR-10 contains 10 image classes and requires the model to learn visual patterns.
+2. Normalization scales image pixels to a suitable range for training.
+3. CNN layers extract spatial features using convolution and pooling.
+4. Data augmentation introduces image variations, but its effectiveness depends on training configuration.
+5. MobileNetV2 transfer learning achieved better test accuracy than the custom CNN.
+6. Fine-tuning improved the MobileNetV2 test accuracy to 87.55%.
+7. Residual connections demonstrate how shortcut paths can be used in deeper neural network architectures.
 
-<details>
-<summary><b>📊 05 — Augmentation Performance Comparison</b></summary>
+## 📂 Project Workflow
 
-![Augmentation Comparison](plots/augmentation_comparison.png)
+1. Load and explore the CIFAR-10 dataset.
+2. Normalize images and encode class labels.
+3. Understand convolution, padding, strides, and pooling.
+4. Implement LeNet-5 and a custom CNN.
+5. Train and evaluate the custom CNN.
+6. Apply ImageDataGenerator and Keras augmentation layers.
+7. Implement MobileNetV2 feature extraction.
+8. Fine-tune selected MobileNetV2 layers.
+9. Implement a residual connection.
+10. Compare model performance and visualize results.
 
-</details>
+## ⚙️ Installation & Setup
 
-<details>
-<summary><b>🚀 06 — MobileNetV2 Fine-Tuning History</b></summary>
-
-![MobileNetV2 Fine-Tuning](plots/mobilenetv2_finetuning_history.png)
-
-</details>
-
----
-
-## 🛠️ Technology Stack
-
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=python,tensorflow,github,vscode" alt="Technology icons" />
-</p>
-
-| Area | Technologies |
-|---|---|
-| Programming | Python |
-| Deep Learning | TensorFlow, Keras |
-| Numerical Computing | NumPy, Pandas |
-| Visualization | Matplotlib, Seaborn |
-| Evaluation | Scikit-learn |
-| Notebook | Jupyter Notebook |
-| IDE | VS Code |
-| Version Control | Git, GitHub |
-
----
-
-## 📂 Repository Structure
-
-```text
-cifar10-cnn-image-classification/
-│
-├── plots/
-│   ├── training_curves.png
-│   ├── confusion_matrix.png
-│   ├── misclassified_images.png
-│   ├── augmentation_visualization.png
-│   ├── augmentation_comparison.png
-│   └── mobilenetv2_finetuning_history.png
-│
-├── Project_A_CNN_From_Scratch.ipynb
-├── Project_A_CNN_From_Scratch.html
-├── requirements.txt
-└── README.md
-```
-
-*Notebook and HTML filenames should match the actual uploaded filenames.*
-
----
-
-## 💻 Installation & Usage
-
-**1. Clone the repository**
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/dhorajiyamisri/cifar10-cnn-image-classification.git
 ```
 
-**2. Navigate to the project**
+### 2. Navigate to Project Folder
 
 ```bash
 cd cifar10-cnn-image-classification
 ```
 
-**3. Create a virtual environment**
+### 3. Install Required Libraries
 
 ```bash
-python -m venv .venv
+pip install tensorflow==2.15.1 numpy matplotlib seaborn scikit-learn jupyter
 ```
 
-**4. Activate the environment (Windows)**
-
-```bash
-.venv\Scripts\activate
-```
-
-**5. Install dependencies**
-
-```bash
-pip install -r requirements.txt
-```
-
-**6. Launch Jupyter Notebook**
+### 4. Run Jupyter Notebook
 
 ```bash
 jupyter notebook
 ```
 
-Open the notebook and run the cells.
+Open `DL_PR4A.ipynb` and run the notebook cells.
 
----
+## ✅ Next Steps
 
-## 🧩 Additional Implementation
+- Further improve CNN generalization.
+- Experiment with additional CNN architectures.
+- Explore different augmentation configurations.
+- Improve class-wise classification performance.
 
-### Residual Connection Block
+## 🙏 Thank You!
 
-A residual block was implemented to explore shortcut connections and element-wise addition in CNN architectures.
+Thank you for exploring this CIFAR-10 Image Classification project.
 
-- Shortcut connection
-- Two convolutional layers
-- Element-wise addition
-- ReLU activation
+This project helped demonstrate CNN fundamentals, image preprocessing, data augmentation, transfer learning, fine-tuning, and residual connections using TensorFlow and Keras.
 
-### Learning Focus
-
-- CNN feature extraction
-- Image augmentation
-- Transfer learning
-- Fine-tuning
-- Model evaluation
-- Residual learning
-
----
-
-## 🔮 Future Scope
-
-- Experiment with ResNet and EfficientNet.
-- Apply hyperparameter optimization.
-- Improve model generalization.
-- Deploy an interactive image classification application.
-- Explore real-time image prediction.
-
----
-
-## 👩‍💻 About The Author
-
-<p align="center">
-  <b>Misari Dhorajiya</b><br/>
-  Data Science & AI/ML Learner
-</p>
-
-<p align="center">
-  <a href="https://github.com/dhorajiyamisri">
-    <img src="https://img.shields.io/badge/GitHub-Profile-181717?style=for-the-badge&logo=github" />
-  </a>
-</p>
-
-<p align="center">
-  <i>Learning by building. Improving through experimentation.</i>
-</p>
-
----
-
-<p align="center">
-  ⭐ If this project interests you, consider starring the repository!
-</p>
-
-<p align="center">
-  <sub>Built with Python, TensorFlow & curiosity for Deep Learning.</sub>
-</p>
+**Made with ❤️ using Python & Deep Learning.**
